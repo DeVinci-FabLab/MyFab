@@ -7,6 +7,11 @@ jobs:
     steps:
       - name: Check out repository code
         uses: actions/checkout@v3
+      # Meme version de Node que le Dockerfile (ubuntu-latest est passe a Node 24)
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
       - name: Create .env file
         run: |
           echo PORT_FRONT=3000 > front/.env
@@ -40,6 +45,11 @@ jobs:
     steps:
       - name: Check out repository code
         uses: actions/checkout@v3
+      # Meme version de Node que le Dockerfile (ubuntu-latest est passe a Node 24)
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
       - name: Create .env file
         run: |
           echo PORT_FRONT=3000 > front/.env
