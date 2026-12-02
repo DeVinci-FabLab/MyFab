@@ -32,7 +32,7 @@ jobs:
           echo ADFS_FRONT_URL=http://localhost:3000/test/ >> front/.env
           ls -lA front/.env
       - name: Test front without BASE_PATH and DARK_MODE
-        uses: cypress-io/github-action@v5
+        uses: cypress-io/github-action@v7
         with:
           install-command: npm install
           build: npm run build
@@ -72,7 +72,7 @@ jobs:
           echo ADFS_FRONT_URL=http://localhost:3000/test/ >> front/.env
           ls -lA front/.env
       - name: Test front with BASE_PATH and DARK_MODE
-        uses: cypress-io/github-action@v5
+        uses: cypress-io/github-action@v7
         with:
           install-command: npm install
           build: npm run build
