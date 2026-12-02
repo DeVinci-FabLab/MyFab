@@ -790,7 +790,7 @@ async function getUserTickets(data) {
  * @swagger
  * /user/{id}/note:
  *   put:
- *     summary: Set the internal moderation note of a user. The user need 'viewUsers'.
+ *     summary: Set the internal moderation note of a user. The user need 'manageUser' (Administrateur / Moderateur).
  *     tags: [User]
  *     parameters:
  *     - name: dvflCookie
@@ -822,12 +822,13 @@ async function putUserNote(data) {
   if (!userIdAgent) {
     return { type: "code", code: 401 };
   }
-  const authViewResult = await data.userAuthorization.validateUserAuth(
+  // Admin et Moderateur uniquement (l'Agent MyFab n'a que viewUsers)
+  const authManageResult = await data.userAuthorization.validateUserAuth(
     data.app,
     userIdAgent,
-    "viewUsers",
+    "manageUser",
   );
-  if (!authViewResult) {
+  if (!authManageResult) {
     return { type: "code", code: 403 };
   }
   const note = data.body && data.body.note ? data.body.note : null;

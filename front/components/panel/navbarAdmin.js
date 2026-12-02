@@ -8,7 +8,7 @@ function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
 }
 
-function NavbarAdmin({ router }) {
+function NavbarAdmin({ router, authorizations }) {
   const jwt = getCookie("jwt");
   const { user, darkMode } = UserUse(jwt);
   const pn = router.pathname;
@@ -32,7 +32,8 @@ function NavbarAdmin({ router }) {
       classNames: "goTo-logs-button",
       href: "/panel/admin/logs",
       current: pn.split("/")[3] == "logs",
-      show: true,
+      // Logs réservés aux administrateurs
+      show: !!(authorizations && authorizations.changeUserProtectedRole),
     },
   ];
 
@@ -55,11 +56,13 @@ function NavbarAdmin({ router }) {
             router.push(e.target.value);
           }}
         >
-          {tabs.map((tab) => (
-            <option key={tab.name} value={tab.href}>
-              {tab.name}
-            </option>
-          ))}
+          {tabs
+            .filter((tab) => tab.show)
+            .map((tab) => (
+              <option key={tab.name} value={tab.href}>
+                {tab.name}
+              </option>
+            ))}
         </select>
       </div>
       <div className="hidden sm:block">

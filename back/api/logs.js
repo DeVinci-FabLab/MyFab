@@ -4,7 +4,7 @@ const PAGE_SIZE = 30;
  * @swagger
  * /logs/:
  *   get:
- *     summary: Get the unified activity log of the site (tickets, roles, users, connections). The user need to be a 'myFabAgent'.
+ *     summary: Get the unified activity log of the site (tickets, roles, users, connections). Admin only: the user need 'changeUserProtectedRole'.
  *     tags: [Logs]
  *     parameters:
  *     - name: dvflCookie
@@ -40,7 +40,8 @@ async function getLogs(data) {
   const authResult = await data.userAuthorization.validateUserAuth(
     data.app,
     userIdAgent,
-    "myFabAgent",
+    // Logs réservés aux administrateurs : seul le rôle Administrateur a changeUserProtectedRole
+    "changeUserProtectedRole",
   );
   if (!authResult) {
     return { type: "code", code: 403 };

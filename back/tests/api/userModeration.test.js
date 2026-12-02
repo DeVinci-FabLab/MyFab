@@ -61,13 +61,68 @@ describe("PUT /api/user/:id/note", () => {
     expect(res.code).toBe(401);
   });
 
-  test("403 sans permission viewUsers", async () => {
+  test("403 sans permission manageUser", async () => {
     const res = await userApi.putUserNote({
       userId: 1,
       params: { id: "2" },
       userAuthorization: authMock(false),
     });
     expect(res.code).toBe(403);
+  });
+
+  // Mock qui n'accorde que les permissions listées (simule un rôle réel)
+  function roleMock(perms) {
+    return {
+      validateUserAuth: async (app, userId, authName) =>
+        perms.includes(authName),
+    };
+  }
+  function noteData(perms, queries) {
+    return {
+      userId: 1,
+      params: { id: "2" },
+      body: { note: "test" },
+      userAuthorization: roleMock(perms),
+      app: {
+        db: {},
+        executeQuery: async (db, query) => {
+          queries.push(query);
+          return [null, []];
+        },
+      },
+    };
+  }
+
+  test("403 pour un Agent MyFab (viewUsers seul) et aucune écriture", async () => {
+    const queries = [];
+    const res = await userApi.putUserNote(
+      noteData(["viewUsers", "myFabAgent"], queries),
+    );
+    expect(res.code).toBe(403);
+    expect(queries.length).toBe(0);
+  });
+
+  test("200 pour un Moderateur (manageUser)", async () => {
+    const res = await userApi.putUserNote(
+      noteData(["viewUsers", "manageUser", "changeUserRole", "myFabAgent"], []),
+    );
+    expect(res.code).toBe(200);
+  });
+
+  test("200 pour un Administrateur", async () => {
+    const res = await userApi.putUserNote(
+      noteData(
+        [
+          "viewUsers",
+          "manageUser",
+          "changeUserRole",
+          "changeUserProtectedRole",
+          "myFabAgent",
+        ],
+        [],
+      ),
+    );
+    expect(res.code).toBe(200);
   });
 
   test("200 + met à jour la note ET la journalise", async () => {

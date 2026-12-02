@@ -122,7 +122,7 @@ export default function OverviewAdmin({ authorizations }) {
           >
             <Seo title={"Historique"} />
 
-            <NavbarAdmin darkMode={darkMode} />
+            <NavbarAdmin darkMode={darkMode} authorizations={authorizations} />
 
             <section className="">
               <div className="container px-4 mx-auto">

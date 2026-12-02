@@ -10,10 +10,61 @@ describe("GET /api/logs", () => {
     expect(res.code).toBe(401);
   });
 
-  test("403 sans permission myFabAgent", async () => {
+  test("403 sans permission admin", async () => {
     const res = await logsApi.getLogs({
       userId: 1,
       userAuthorization: authMock(false),
+    });
+    expect(res.code).toBe(403);
+  });
+
+  // Mock qui n'accorde que les permissions listées (simule un rôle réel)
+  function roleMock(perms) {
+    const asked = [];
+    return {
+      asked,
+      validateUserAuth: async (app, userId, authName) => {
+        asked.push(authName);
+        return perms.includes(authName);
+      },
+    };
+  }
+  const okApp = {
+    db: {},
+    executeQuery: async (db, query) =>
+      query.includes("SUM(c)") ? [null, [{ total: 0 }]] : [null, []],
+  };
+
+  test("vérifie la permission admin (changeUserProtectedRole)", async () => {
+    const auth = roleMock(["changeUserProtectedRole"]);
+    const res = await logsApi.getLogs({
+      userId: 1,
+      userAuthorization: auth,
+      app: okApp,
+    });
+    expect(auth.asked).toEqual(["changeUserProtectedRole"]);
+    expect(res.code).toBe(200);
+  });
+
+  test("403 pour un Agent MyFab (viewUsers + myFabAgent)", async () => {
+    const res = await logsApi.getLogs({
+      userId: 1,
+      userAuthorization: roleMock(["viewUsers", "myFabAgent"]),
+      app: okApp,
+    });
+    expect(res.code).toBe(403);
+  });
+
+  test("403 pour un Moderateur (tout sauf changeUserProtectedRole)", async () => {
+    const res = await logsApi.getLogs({
+      userId: 1,
+      userAuthorization: roleMock([
+        "viewUsers",
+        "manageUser",
+        "changeUserRole",
+        "myFabAgent",
+      ]),
+      app: okApp,
     });
     expect(res.code).toBe(403);
   });

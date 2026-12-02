@@ -283,7 +283,7 @@ export default function Admin({
         titleMenu={"Gestion des demandes"}
       >
         <Seo title={"Administration"} />
-        <NavbarAdmin />
+        <NavbarAdmin authorizations={authorizations} />
         <div className="md:py-8 md:px-6">
           <div className="container px-4 mx-auto space-y-4">
             <div className="rounded-md border border-gray-200 dark:border-night-800 bg-white dark:bg-night-900 px-6 py-5">

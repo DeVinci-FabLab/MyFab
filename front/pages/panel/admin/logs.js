@@ -68,7 +68,7 @@ export default function Logs({ authorizations }) {
   }
 
   useEffect(function () {
-    if (authorizations.myFabAgent) update();
+    if (authorizations.changeUserProtectedRole) update();
   }, []);
 
   async function update(opts = {}) {
@@ -160,7 +160,8 @@ export default function Logs({ authorizations }) {
     return null;
   }
 
-  if (!authorizations.myFabAgent) {
+  // Logs réservés aux administrateurs
+  if (!authorizations.changeUserProtectedRole) {
     return null;
   }
 
@@ -172,7 +173,7 @@ export default function Logs({ authorizations }) {
         titleMenu={"Gestion des demandes"}
       >
         <Seo title={"Logs"} />
-        <NavbarAdmin />
+        <NavbarAdmin authorizations={authorizations} />
         <div className="md:py-8 md:px-6">
           <div className="container px-4 mx-auto space-y-4">
             <div className="rounded-md border border-gray-200 dark:border-night-800 bg-white dark:bg-night-900 px-4 py-3">
@@ -280,7 +281,10 @@ export async function getServerSideProps({ req }) {
     };
   }
 
-  if (authorizations.status === 200 && !authorizations.data.myFabAgent) {
+  if (
+    authorizations.status === 200 &&
+    !authorizations.data.changeUserProtectedRole
+  ) {
     return {
       redirect: { permanent: false, destination: "/404" },
       props: {},
