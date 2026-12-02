@@ -596,18 +596,22 @@ export default function Settings({ authorizations, rolesList }) {
                           maxLength="1000"
                           value={userNote}
                           onChange={(e) => setUserNote(e.target.value)}
+                          // Seuls Admin / Moderateur (manageUser) peuvent écrire une note
+                          readOnly={!authorizations.manageUser}
                           placeholder="Note de modération visible uniquement par les agents (comportement, avertissements...)"
                           className="user-note-textarea shadow-sm block w-full sm:text-sm border rounded-md placeholder-gray-400 dark:placeholder-gray-500 border-gray-200 dark:border-night-700 bg-white dark:bg-night-800 text-gray-900 dark:text-gray-200 focus:border-brand-magenta focus:ring-brand-magenta"
                         />
-                        <button
-                          type="button"
-                          onClick={saveUserNote}
-                          className="save-user-note-button mt-2 inline-flex justify-center py-1 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-brand-magenta hover:bg-brand-magenta-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-magenta"
-                        >
-                          {userNoteSaved
-                            ? "✓ Sauvegardé"
-                            : "Sauvegarder la note"}
-                        </button>
+                        {authorizations.manageUser ? (
+                          <button
+                            type="button"
+                            onClick={saveUserNote}
+                            className="save-user-note-button mt-2 inline-flex justify-center py-1 px-3 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-brand-magenta hover:bg-brand-magenta-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-magenta"
+                          >
+                            {userNoteSaved
+                              ? "✓ Sauvegardé"
+                              : "Sauvegarder la note"}
+                          </button>
+                        ) : null}
                       </div>
 
                       <div className="mt-2">
